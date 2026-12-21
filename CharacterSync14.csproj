@@ -12,6 +12,10 @@
   <ItemGroup>
     <Compile Remove="CharacterSync14.Tests/**" />
     <None Remove="CharacterSync14.Tests/**" />
+    <!-- KosLib submodule (the family look): compile its sources only, never its tests or nested obj/ -->
+    <Compile Remove="KosLib/**" />
+    <None Remove="KosLib/**" />
+    <Compile Include="KosLib/src/**/*.cs" />
     <!-- Dalamud shows a dev plugin's icon from images/icon.png beside the DLL -->
     <Content Include="images\icon.png" Link="images\icon.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
