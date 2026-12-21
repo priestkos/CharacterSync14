@@ -146,6 +146,8 @@ behaviour spec without reading the original; 24 of 232 code lines matched it whe
 
 MIT, see [LICENSE](LICENSE). The original Dalamud.CharacterSync states no licence (see Credits).
 
+The KosLib submodule (the family look) is AGPL-3.0, by the same author.
+
 ## Layout
 
 ```
@@ -159,4 +161,5 @@ Interface/ConfigWindow.cs the settings window
 SettingsStore.cs         the settings file and the import from KosHome / Dalamud.CharacterSync
 SettingsJson.cs          settings JSON and the type allowlist (compiled by the tests)
 CharacterSync14.Tests/   console harness
+KosLib/                  family look (submodule)
 ```
