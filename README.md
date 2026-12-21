@@ -123,7 +123,7 @@ KosHome's app and both of the official plugin's namespaces with the type allowli
 place when they exist), and the other-copy rule.
 
 ```
-dotnet run --project CharacterSync14.Tests/CharacterSync14.Tests.csproj -c Release    # 148 checks, plus 2 per old settings file on the machine
+dotnet run --project CharacterSync14.Tests/CharacterSync14.Tests.csproj -c Release    # 153 checks, plus 2 per old settings file on the machine
 ```
 
 ## Limits
