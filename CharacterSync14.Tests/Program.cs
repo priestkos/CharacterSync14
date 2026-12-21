@@ -285,6 +285,13 @@ foreach (var rel in new[] { Path.Combine("KosHome", "Dalamud.CharacterSync.json"
 
 // ---- Another copy loaded: no redirect beside the official plugin or KosHome's app ---------------------------------
 Check("other copy: none", SyncRules.OtherCopy(false, false) is null, "");
+
+// ---- Status while the hook is in: says when nothing can be redirected -------------------------------------------
+Check("status: on + main set = active", SyncRules.ActiveStatus(true, Main) == SyncRules.Active, "");
+Check("status: no main character", SyncRules.ActiveStatus(true, 0) == SyncRules.ActiveNoMain, "");
+Check("status: syncing off", SyncRules.ActiveStatus(false, Main) == SyncRules.ActiveSyncOff, "");
+Check("status: off and no main names the switch", SyncRules.ActiveStatus(false, 0) == SyncRules.ActiveSyncOff, "");
+Check("status: lines differ", SyncRules.Active != SyncRules.ActiveNoMain && SyncRules.Active != SyncRules.ActiveSyncOff, "");
 Check("other copy: official plugin", SyncRules.OtherCopy(true, false) == SyncRules.BlockedByOfficial, "");
 Check("other copy: KosHome app", SyncRules.OtherCopy(false, true) == SyncRules.BlockedByKosHome, "");
 Check("other copy: both name the official first", SyncRules.OtherCopy(true, true) == SyncRules.BlockedByOfficial, "");

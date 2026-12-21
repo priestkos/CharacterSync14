@@ -65,6 +65,15 @@ internal static class SyncRules
     public const string BlockedByKosHome =
         "Not syncing this session: KosHome is loaded with its own Character Sync app. Update KosHome (the app has moved here), then restart the game.";
 
+    public const string Active = "Syncing is active this session.";
+    public const string ActiveSyncOff = "Ready this session, but nothing is redirected: Enable syncing is off.";
+    public const string ActiveNoMain = "Ready this session, but nothing is redirected: no main character is chosen yet.";
+
+    /// <summary>The status line while the hook is in: the redirect only rewrites paths when syncing is on and a main
+    /// character is set (both read live, so this follows the settings without a restart).</summary>
+    public static string ActiveStatus(bool syncEnabled, ulong mainCid) =>
+        !syncEnabled ? ActiveSyncOff : mainCid == 0 ? ActiveNoMain : Active;
+
     /// <summary>Why the redirect must not run because another copy of it is loaded, or null when none is.</summary>
     public static string? OtherCopy(bool officialLoaded, bool kosHomeAppLoaded) =>
         officialLoaded ? BlockedByOfficial : kosHomeAppLoaded ? BlockedByKosHome : null;

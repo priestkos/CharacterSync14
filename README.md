@@ -45,7 +45,8 @@ not a real in-game capture.
 - **Only from a clean start** — the redirect is installed only when the plugin starts while no character is logged in
   (normally with the game). Started mid-game, it waits for the next game start, because the logged-in character's
   files are already loaded and would be saved over the main character's.
-- **A status line** — whether syncing is active this session, and if not, why.
+- **A status line** — whether syncing is active this session, and if not, why. When the hook is in but nothing can be
+  redirected yet (*Enable syncing* off, or no main character chosen), it says so instead of "active".
 
 ### What it is not meant to do
 

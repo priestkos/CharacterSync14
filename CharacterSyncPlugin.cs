@@ -25,7 +25,7 @@ public sealed class CharacterSyncPlugin : IDalamudPlugin
 
     private const string ChatCommand = "/csync";
     private const string StatusIdle = "Not syncing this session.";
-    private const string StatusActive = "Syncing is active this session.";
+    private const string StatusActive = SyncRules.Active;
     private const string StatusStartedLoggedIn =
         "Not syncing this session: Character Sync started while a character was logged in. It starts with the next game start.";
     private const string StatusHookFailed =
@@ -66,7 +66,7 @@ public sealed class CharacterSyncPlugin : IDalamudPlugin
 
         if (this.OtherCopyLoaded() is { } blocked)
         {
-            this.Status = blocked;
+            this.status = blocked;
             log.Warning("Character Sync: {Reason}", blocked);
             return;
         }
@@ -79,7 +79,7 @@ public sealed class CharacterSyncPlugin : IDalamudPlugin
 
         if (!plan.InstallHook)
         {
-            this.Status = StatusStartedLoggedIn;
+            this.status = StatusStartedLoggedIn;
             return;
         }
 
@@ -89,7 +89,7 @@ public sealed class CharacterSyncPlugin : IDalamudPlugin
         backupTakenThisProcess = outcome.BackedUpThisProcess;
         if (outcome.BackupFailed)
         {
-            this.Status = StatusBackupFailed;
+            this.status = StatusBackupFailed;
             if (settings.IsEnabled) // the status line always says it; the toast is only for users who turned syncing on
                 Notify(NotificationType.Error, "Sync off: backup failed",
                        "Character Sync could not back up the character data files and syncs nothing this session. Details are in /xllog.");
@@ -115,7 +115,11 @@ public sealed class CharacterSyncPlugin : IDalamudPlugin
     ];
 
     /// <summary>One line for the window: is the redirect active this session, and if not, why.</summary>
-    internal string Status { get; private set; } = StatusIdle;
+    internal string Status => this.status == StatusActive
+        ? SyncRules.ActiveStatus(Service.Settings.IsEnabled, Service.Settings.Cid)
+        : this.status;
+
+    private string status = StatusIdle;
 
     private void ToggleMain() => this.window.Toggle();
 
@@ -188,7 +192,7 @@ public sealed class CharacterSyncPlugin : IDalamudPlugin
                 if (this.disposed || this.openFileHook is null || this.standAside || this.OtherCopyLoaded() is not { } blocked)
                     return;
                 this.standAside = true;
-                this.Status = blocked;
+                this.status = blocked;
                 Service.Log.Warning("Character Sync: redirect off for the rest of the session: {Reason}", blocked);
                 Notify(NotificationType.Warning, "Sync stopped", blocked);
             }
@@ -231,11 +235,11 @@ public sealed class CharacterSyncPlugin : IDalamudPlugin
             Service.Log.Verbose($"Character Sync: hooking FileInterface.OpenFile at {target:X}");
             this.openFileHook = Service.GameInterop.HookFromAddress<OpenFileFn>(target, this.OnOpenFile);
             this.openFileHook.Enable();
-            this.Status = StatusActive;
+            this.status = StatusActive;
         }
         catch (Exception ex)
         {
-            this.Status = StatusHookFailed;
+            this.status = StatusHookFailed;
             Service.Log.Error(ex, "Character Sync: hooking FileInterface.OpenFile failed; no character data is synced this session.");
             Notify(NotificationType.Error, "Sync unavailable",
                    "Character Sync could not hook the game's file loading and syncs nothing this session. Details are in /xllog.");
