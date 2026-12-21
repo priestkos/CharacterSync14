@@ -141,6 +141,10 @@ behaviour spec without reading the original; 24 of 232 code lines matched it whe
 (settings names and defaults kept so saved settings load, plus a few button labels). Look there when a patch moves `FileInterface.OpenFile` or changes which
 `.DAT` files hold what.
 
+## Licence
+
+MIT, see [LICENSE](LICENSE). The original Dalamud.CharacterSync states no licence (see Credits).
+
 ## Layout
 
 ```
