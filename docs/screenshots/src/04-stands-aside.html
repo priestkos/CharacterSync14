@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mock-up: stands aside for another copy</title>
+    <link rel="stylesheet" href="common.css" />
+  </head>
+  <body>
+    <div class="backdrop"></div>
+    <div class="mockup-banner">Mock-up</div>
+    <div class="scene-label">Another copy loaded mid-session: the redirect stands aside</div>
+    <div id="root"></div>
+    <script src="csync.js"></script>
+    <script>
+      const S = CS.SAMPLE;
+      document.getElementById("root").innerHTML =
+        CS.win({ left: 30, top: 14, width: 640 }, { status: CS.STATUS.blockedByOfficial, main: S.main, current: S.alt, keep: 7 }) +
+        CS.toast({ type: "warn", left: 870, top: 545, text: CS.STATUS.blockedByOfficial, pct: 93 });
+    </script>
+  </body>
+</html>

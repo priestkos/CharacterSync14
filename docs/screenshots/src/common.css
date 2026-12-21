@@ -1,0 +1,181 @@
+/* Mock-up chrome for CharacterSync14. The window pushes no colours or styles, so it is drawn in the stock
+   Dear ImGui dark look (approximation, not a capture). */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1280px; height: 720px; }
+body {
+  position: relative;
+  overflow: hidden;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  color: #ffffff;
+  background: #0b0f16;
+}
+
+/* Illustrated backdrop: dusk sky, hills, a few lit windows. No game art. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 30% 22% at 78% 30%, rgba(255, 196, 120, 0.22), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 20% 85%, rgba(60, 120, 90, 0.35), transparent 70%),
+    linear-gradient(180deg, #1c2a44 0%, #2b3557 38%, #4a3d55 58%, #1c2b2a 72%, #0e1716 100%);
+}
+.backdrop::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0; height: 290px;
+  background:
+    radial-gradient(ellipse 45% 70% at 15% 100%, #18322a 60%, transparent 61%),
+    radial-gradient(ellipse 55% 60% at 70% 105%, #12261f 60%, transparent 61%),
+    radial-gradient(ellipse 40% 50% at 100% 100%, #1a3027 60%, transparent 61%);
+}
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 3px);
+}
+
+.mockup-banner {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 9999;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #1a1200;
+  background: linear-gradient(135deg, #f5c842, #e8a020);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+.scene-label {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 9998;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f0f0f0;
+  background: rgba(0, 0, 0, 0.72);
+  border-left: 3px solid #f5c842;
+  border-radius: 3px;
+  max-width: 400px;
+  line-height: 1.35;
+}
+
+/* ---- Dear ImGui dark style ---- */
+.iw {
+  position: absolute;
+  background: rgba(15, 15, 15, 0.94);
+  border: 1px solid rgba(110, 110, 128, 0.5);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  line-height: 16px;
+}
+.iw-title {
+  height: 21px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+  background: #294a7a;
+  white-space: nowrap;
+}
+.iw-title .collapse { font-size: 9px; width: 14px; text-align: center; }
+.iw-title .name { flex: 1; }
+.iw-title .close { width: 16px; text-align: center; font-size: 14px; }
+.iw-body { padding: 8px; }
+.iw-grip {
+  position: absolute;
+  right: 0; bottom: 0;
+  width: 0; height: 0;
+  border-left: 14px solid transparent;
+  border-bottom: 14px solid rgba(66, 150, 250, 0.2);
+}
+
+.t { margin-bottom: 4px; }
+.sp { height: 4px; }
+.sep { height: 1px; background: rgba(110, 110, 128, 0.5); margin: 0 -8px 4px; }
+.row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; white-space: nowrap; }
+
+.ck { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; white-space: nowrap; }
+.ck .box {
+  position: relative;
+  width: 22px; height: 22px;
+  flex: none;
+  background: rgba(41, 74, 122, 0.54);
+}
+.ck.on .box::after {
+  content: "";
+  position: absolute;
+  left: 8px; top: 3px;
+  width: 5px; height: 11px;
+  border: solid #4296fa;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+.bt {
+  display: inline-block;
+  height: 22px;
+  line-height: 22px;
+  padding: 0 4px;
+  background: rgba(66, 150, 250, 0.4);
+  white-space: nowrap;
+}
+.bt.hover { background: #4296fa; }
+.bt.active { background: #0f87fa; }
+
+.ii { display: inline-flex; width: 150px; height: 22px; gap: 4px; }
+.ii .f { flex: 1; background: rgba(41, 74, 122, 0.54); line-height: 22px; padding: 0 4px; }
+.ii .s { width: 22px; text-align: center; line-height: 22px; background: rgba(66, 150, 250, 0.4); }
+.ii .s.active { background: #0f87fa; }
+
+/* ---- Dalamud notification (approximation) ---- */
+.toast {
+  position: absolute;
+  width: 380px;
+  background: rgba(20, 20, 24, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+  padding: 10px 12px 0 12px;
+  overflow: hidden;
+  z-index: 50;
+}
+.toast .head { display: flex; justify-content: space-between; font-size: 11px; color: #9a9a9a; margin-bottom: 6px; }
+.toast .main { display: flex; gap: 10px; }
+.toast .ico { width: 26px; height: 26px; flex: none; border-radius: 50%; text-align: center; line-height: 26px; font-weight: 700; color: #1a1200; }
+.toast.warn .ico { background: #f0b232; }
+.toast.err .ico { background: #e05555; color: #fff; }
+.toast .title { font-weight: 700; margin-bottom: 3px; }
+.toast .content { color: #e6e6e6; line-height: 17px; padding-bottom: 12px; }
+.toast .bar { height: 3px; margin: 0 -12px; background: rgba(255, 255, 255, 0.08); }
+.toast .bar i { display: block; height: 3px; background: #f0b232; }
+.toast.err .bar i { background: #e05555; }
+
+/* Highlight ring for the stills that point at one row. */
+.ring { position: absolute; border: 2px solid #f5c842; border-radius: 4px; box-shadow: 0 0 14px rgba(245, 200, 66, 0.5); pointer-events: none; z-index: 40; }
+
+/* Video cursor and caption */
+.cursor { position: absolute; width: 18px; height: 24px; z-index: 9000; pointer-events: none; }
+.caption {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9998;
+  padding: 7px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.75);
+  border-bottom: 3px solid #f5c842;
+  border-radius: 4px;
+  white-space: nowrap;
+}

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mock-up: syncing active with the per-file switches</title>
+    <link rel="stylesheet" href="common.css" />
+  </head>
+  <body>
+    <div class="backdrop"></div>
+    <div class="mockup-banner">Mock-up</div>
+    <div class="scene-label">Main character set, syncing active, a switch per save file</div>
+    <div id="root"></div>
+    <script src="csync.js"></script>
+    <script>
+      const S = CS.SAMPLE;
+      document.getElementById("root").innerHTML =
+        CS.win({ left: 470, top: 50, width: 640 }, { status: CS.STATUS.active, main: S.main, current: S.alt, keep: 7, off: new Set(["addon"]) });
+    </script>
+  </body>
+</html>

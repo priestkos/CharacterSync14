@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mock-up walkthrough: CharacterSync14</title>
+    <link rel="stylesheet" href="../../screenshots/src/common.css" />
+    <style>
+      #fade { position: absolute; inset: 0; background: #000; opacity: 0; z-index: 8000; pointer-events: none; }
+      .caption { opacity: 0; bottom: 12px; }
+    </style>
+  </head>
+  <body>
+    <div class="backdrop"></div>
+    <div class="mockup-banner">Mock-up</div>
+    <div id="root"></div>
+    <div id="fade"></div>
+    <svg class="cursor" id="cursor" viewBox="0 0 18 24"><path d="M1 1 L1 19 L6 14 L9.5 22 L12.5 20.7 L9 13 L16 13 Z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round" /></svg>
+    <div class="caption" id="cap0">Set the main character</div>
+    <div class="caption" id="cap1">A switch per save file</div>
+    <div class="caption" id="cap2">After the next game start: syncing is active</div>
+    <div class="caption" id="cap3">Backups at each game start</div>
+    <script src="../../screenshots/src/csync.js"></script>
+    <script>
+      const S = CS.SAMPLE;
+      // Beats: [start, end) in seconds, ~0.4 s caption overlap.
+      const BEATS = [[0, 3.9], [3.7, 7.7], [7.5, 11.5], [11.3, 15]];
+      const SET_AT = 2.0;      // click "Set save data to current character"
+      const SWITCH_AT = 5.7;   // click "Sync HUD Layout (ADDON.DAT)"
+      const RESTART = [7.7, 8.9]; // fade out / in for the game restart
+      const PLUS_AT = 12.6;    // click "+" next to Backups to keep
+      const HOVER_AT = 13.9;   // point at "Open KosHome app's backups"
+      const WIN = { left: 320, top: 6, width: 640 };
+
+      function state(t) {
+        const s = {
+          status: t < (RESTART[0] + RESTART[1]) / 2 ? CS.STATUS.startedLoggedIn : CS.STATUS.active,
+          main: t >= SET_AT ? S.main : null,
+          current: S.main,
+          keep: t >= PLUS_AT ? 8 : 7,
+          older: ["koshome"],
+          off: new Set(t >= SWITCH_AT ? ["addon"] : []),
+          hot: {},
+        };
+        if (t >= SET_AT - 0.15 && t < SET_AT) s.hot.set = "active";
+        if (t >= PLUS_AT - 0.15 && t < PLUS_AT + 0.1) s.hot.plus = true;
+        if (t >= HOVER_AT) s.hot["old-koshome"] = "hover";
+        return s;
+      }
+
+      function centre(sel) {
+        const r = document.querySelector(sel).getBoundingClientRect();
+        return [r.left + r.width / 2, r.top + r.height / 2];
+      }
+      const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+      const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+
+      window.seekWalkthrough = function (t) {
+        document.getElementById("root").innerHTML = CS.win(WIN, state(t));
+
+        // Cursor path between measured targets.
+        const rest = [1040, 520];
+        const set = centre("#set");
+        const sw = centre("#f-addon .box");
+        const plus = centre("#plus");
+        const old = centre("#old-koshome");
+        const keys = [
+          [0.0, rest], [0.6, rest], [1.85, set], [3.6, set],
+          [4.2, set], [5.55, sw], [7.0, sw], [7.6, [1040, 560]],
+          [11.4, [1040, 560]], [12.45, plus], [13.1, plus], [13.8, old], [15, old],
+        ];
+        let p = keys[keys.length - 1][1];
+        for (let i = 0; i < keys.length - 1; i++) {
+          const [t0, a] = keys[i], [t1, b] = keys[i + 1];
+          if (t >= t0 && t < t1) { p = lerp(a, b, ease((t - t0) / (t1 - t0))); break; }
+        }
+        const cur = document.getElementById("cursor");
+        cur.style.left = p[0] - 2 + "px";
+        cur.style.top = p[1] - 2 + "px";
+
+        // Fade to black and back for the game restart.
+        const mid = (RESTART[0] + RESTART[1]) / 2;
+        const f = t < RESTART[0] || t > RESTART[1] ? 0 : t < mid ? (t - RESTART[0]) / (mid - RESTART[0]) : (RESTART[1] - t) / (RESTART[1] - mid);
+        document.getElementById("fade").style.opacity = Math.max(0, Math.min(1, f));
+
+        BEATS.forEach(([a, b], i) => {
+          const o = Math.min(ease((t - a) / 0.4), ease((b - t) / 0.4));
+          document.getElementById("cap" + i).style.opacity = i === 0 ? (t < b - 0.4 ? 1 : o) : i === BEATS.length - 1 ? (t > a + 0.4 ? 1 : o) : o;
+        });
+      };
+      window.seekWalkthrough(0);
+    </script>
+  </body>
+</html>

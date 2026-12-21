@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mock-up: backups row</title>
+    <link rel="stylesheet" href="common.css" />
+  </head>
+  <body>
+    <div class="backdrop"></div>
+    <div class="mockup-banner">Mock-up</div>
+    <div class="scene-label">Backups to keep and the backup folder buttons</div>
+    <div id="root"></div>
+    <script src="csync.js"></script>
+    <script>
+      const S = CS.SAMPLE;
+      document.getElementById("root").innerHTML =
+        CS.win({ left: 470, top: 50, width: 640 }, { status: CS.STATUS.active, main: S.main, current: S.main, keep: 10, older: ["koshome", "official"] });
+      // Ring around the backups rows (Backups to keep + the folder buttons).
+      const a = document.getElementById("backuprow").getBoundingClientRect(), b = document.getElementById("folders").getBoundingClientRect();
+      const right = Math.max(document.querySelector("#backuprow .ii").getBoundingClientRect().right, document.getElementById("folders").lastElementChild.getBoundingClientRect().right);
+      const ring = document.createElement("div");
+      ring.className = "ring";
+      Object.assign(ring.style, { left: a.left - 6 + "px", top: a.top - 5 + "px", width: right - a.left + 12 + "px", height: b.bottom - a.top + 10 + "px" });
+      document.body.appendChild(ring);
+    </script>
+  </body>
+</html>

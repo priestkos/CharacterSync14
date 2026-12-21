@@ -9,6 +9,27 @@ save files for any character, it is handed the main character's copy instead.
 
 > **No support will be provided. This software is to be used as is, without warranty of any kind.**
 
+## Screenshots
+
+Mock-ups built from the window code, not in-game captures.
+
+| | |
+| --- | --- |
+| ![First use](docs/screenshots/01-first-use.png) | ![Syncing active](docs/screenshots/02-syncing-active.png) |
+| **First use** — no main character chosen yet. | **Syncing active** — main character set, one switch per save file. |
+| ![Started while logged in](docs/screenshots/03-started-logged-in.png) | ![Stands aside](docs/screenshots/04-stands-aside.png) |
+| **Started while logged in** — waits for the next game start and says a restart is required. | **Stands aside** — another copy loaded mid-session, so the redirect stops. |
+| ![Backups](docs/screenshots/05-backups.png) | |
+| **Backups** — how many to keep, the backups folder and the older backup folders that exist. | |
+
+### Mock-up video
+
+[![Mock-up walkthrough](docs/videos/mockup-walkthrough.gif)](docs/videos/mockup-walkthrough.mp4)
+
+[MP4](docs/videos/mockup-walkthrough.mp4) (~15 s, H.264 1280x720): set the main character, switch a save file off, the
+status after the next game start, and the backups row. The gold Mock-up label stays on throughout; this is a mock-up,
+not a real in-game capture.
+
 ## What it does
 
 - **One main character** — log in on it and press *Set save data to current character*; from then on every login uses
