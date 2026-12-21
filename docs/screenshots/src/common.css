@@ -1,5 +1,5 @@
-/* Mock-up chrome for CharacterSync14. The window pushes no colours or styles, so it is drawn in the stock
-   Dear ImGui dark look (approximation, not a capture). */
+/* Mock-up chrome for CharacterSync14: backdrop, badge, labels, toasts. The window itself is drawn in the family look
+   (kos.css, KosLib's KosMos material theme as ConfigWindow.cs pushes it); approximation, not a capture. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 1280px; height: 720px; }
 body {

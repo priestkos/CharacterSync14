@@ -44,39 +44,43 @@
     alt: { name: "Wol Companion on World", cid: "004000F6E5D4C3B2" },
   };
 
-  const check = (on, label, id) => `<div class="ck${on ? " on" : ""}"${id ? ` id="${id}"` : ""}><span class="box"></span><span>${esc(label)}</span></div>`;
-  const btn = (label, id, cls) => `<span class="bt${cls ? " " + cls : ""}"${id ? ` id="${id}"` : ""}>${esc(label)}</span>`;
+  // The family look (kos.js / kos.css): MaterialKos switches and buttons, as ConfigWindow.cs draws them.
+  const K = window.KOS;
+  const check = (on, label, id) => `<div class="mk-row">${K.sw(label, on, { id })}</div>`;
+  const btn = (label, kind, icon, id, state) => K.btn(label, kind, icon, { id, state });
 
-  // s: { status, enabled, main (null = Cid 0), current, keep, older: ["koshome","official"], off: Set of file ids, hot: {id: "hover"|"active"} }
+  // s: { status, enabled, main (null = Cid 0), current, keep, older: ["koshome","official"], off: Set of file ids,
+  //      frosted, hot: {id: "hover"|"active"} }
   function body(s) {
     const hot = s.hot || {};
     const off = s.off || new Set();
-    let h = INTRO.map((l) => `<div class="t">${esc(l)}</div>`).join("");
-    h += `<div class="sp"></div><div class="t" id="status">${esc(s.status)}</div><div class="sep"></div>`;
+    let h = INTRO.map((l) => K.t(l)).join("");
+    h += `<div style="height:4px"></div>` + K.t(s.status, "", { id: "status" }) + K.sep; // ImGui.Spacing, status, Separator
     h += check(s.enabled !== false, "Enable syncing", "enable");
+    const set = btn("Set save data to current character", "filled", "UserCheck", "set", hot.set);
     if (!s.main) {
-      h += `<div class="row">${btn("Set save data to current character", "set", hot.set)}</div>`;
-      h += `<div class="t">No main character is chosen yet.</div>`;
-      h += `<div class="t">Press the button above while logged in on the character whose save data everyone should use.</div>`;
+      h += K.row(set);
+      h += K.t("No main character is chosen yet.");
+      h += K.t("Press the button above while logged in on the character whose save data everyone should use.");
     } else {
-      h += `<div class="row">${btn("Set save data to current character", "set", hot.set)}${btn("Clear main character", "clear", hot.clear)}</div>`;
-      h += `<div class="t">Currently set to ${esc(s.main.name)} (FFXIV_CHR${s.main.cid})</div>`;
+      h += K.row(set, btn("Clear main character", "text", "UserTimes", "clear", hot.clear));
+      h += K.t(`Currently set to ${s.main.name} (FFXIV_CHR${s.main.cid})`);
     }
     h += `<div style="height:5px"></div>`; // ImGui.Dummy(5, 5)
-    h += `<div class="t">The logged in character is ${esc(s.current.name)} (FFXIV_CHR${s.current.cid})</div>`;
+    h += K.t(`The logged in character is ${s.current.name} (FFXIV_CHR${s.current.cid})`);
     h += `<div style="height:20px"></div>`; // ImGui.Dummy(20, 20)
-    h += `<div class="row" id="backuprow">Backups to keep:<span class="ii"><span class="f">${s.keep}</span><span class="s${hot.minus ? " active" : ""}">-</span><span class="s${hot.plus ? " active" : ""}" id="plus">+</span></span></div>`;
-    h += `<div class="row" id="folders">${btn("Open Backups Folder", "openbk", hot.openbk)}${(s.older || []).map((k) => btn(OLDER[k], "old-" + k, hot["old-" + k])).join("")}</div>`;
+    h += `<div class="mk-row" id="backuprow">Backups to keep:${K.inputInt(s.keep, 150, { minus: hot.minus, plus: hot.plus, plusId: "plus" })}</div>`;
+    h += `<div class="mk-row" id="folders">${btn("Open Backups Folder", "tonal", "FolderOpen", "openbk", hot.openbk)}` +
+      `${(s.older || []).map((k) => btn(OLDER[k], "tonal", "FolderOpen", "old-" + k, hot["old-" + k])).join("")}</div>`;
     h += FILES.map(([id, label]) => check(!off.has(id), label, "f-" + id)).join("");
-    h += `<div class="sep"></div><div class="row">${btn("Close", "close")}</div>`;
+    h += `<div style="height:4px"></div>` + K.row(K.sw("Frosted window", !!s.frosted), K.help); // ImGui.Spacing, switch, HelpMarker
+    h += K.sep + K.row(btn("Close", "text", "Times", "close"));
     return h;
   }
 
   // Window title from ConfigWindow's constructor: "Character Sync###CharacterSync14" (ImGui hides "###...").
   function win(opts, s) {
-    return `<div class="iw" id="win" style="left:${opts.left}px;top:${opts.top}px;width:${opts.width}px">` +
-      `<div class="iw-title"><span class="collapse">&#x25BC;</span><span class="name">Character Sync</span><span class="close">&#x2715;</span></div>` +
-      `<div class="iw-body">${body(s)}</div><div class="iw-grip"></div></div>`;
+    return K.win("Character Sync", body(s), { ...opts, id: "win" });
   }
 
   // CharacterSyncPlugin.Notify: Type, Content, MinimizedText; no Title, so the type names it. 1 minute duration.

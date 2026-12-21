@@ -4,9 +4,10 @@
     <meta charset="UTF-8" />
     <title>Mock-up walkthrough: CharacterSync14</title>
     <link rel="stylesheet" href="../../screenshots/src/common.css" />
+    <link rel="stylesheet" href="../../screenshots/src/kos.css" />
     <style>
       #fade { position: absolute; inset: 0; background: #000; opacity: 0; z-index: 8000; pointer-events: none; }
-      .caption { opacity: 0; bottom: 12px; }
+      .caption { opacity: 0; bottom: 4px; }
     </style>
   </head>
   <body>
@@ -19,6 +20,7 @@
     <div class="caption" id="cap1">A switch per save file</div>
     <div class="caption" id="cap2">After the next game start: syncing is active</div>
     <div class="caption" id="cap3">Backups at each game start</div>
+    <script src="../../screenshots/src/kos.js"></script>
     <script src="../../screenshots/src/csync.js"></script>
     <script>
       const S = CS.SAMPLE;
@@ -29,7 +31,7 @@
       const RESTART = [7.7, 8.9]; // fade out / in for the game restart
       const PLUS_AT = 12.6;    // click "+" next to Backups to keep
       const HOVER_AT = 13.9;   // point at "Open KosHome app's backups"
-      const WIN = { left: 320, top: 6, width: 640 };
+      const WIN = { left: 230, top: 1, width: 820 };
 
       function state(t) {
         const s = {

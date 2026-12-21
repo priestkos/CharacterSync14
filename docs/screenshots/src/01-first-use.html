@@ -4,17 +4,19 @@
     <meta charset="UTF-8" />
     <title>Mock-up: first use, no main character chosen</title>
     <link rel="stylesheet" href="common.css" />
+    <link rel="stylesheet" href="kos.css" />
   </head>
   <body>
     <div class="backdrop"></div>
     <div class="mockup-banner">Mock-up</div>
     <div class="scene-label">First use (/csync): no main character chosen yet</div>
     <div id="root"></div>
+    <script src="kos.js"></script>
     <script src="csync.js"></script>
     <script>
       const S = CS.SAMPLE;
       document.getElementById("root").innerHTML =
-        CS.win({ left: 470, top: 56, width: 640 }, { status: CS.STATUS.startedLoggedIn, main: null, current: S.main, keep: 7 });
+        CS.win({ left: 300, top: 10, width: 820 }, { status: CS.STATUS.startedLoggedIn, main: null, current: S.main, keep: 7 });
     </script>
   </body>
 </html>
