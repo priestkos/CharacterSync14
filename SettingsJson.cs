@@ -24,7 +24,7 @@ internal static class SettingsJson
         ("Dalamud.CharacterSync", "Dalamud.RichPresence."),
     ];
 
-    /// <summary>Where settings are looked for, in order: this plugin's own file, KosHome's CharacterSync14 app's, then
+    /// <summary>Where settings are looked for, in order: this plugin's own file, KosHome's Character Sync app's, then
     /// the Dalamud.CharacterSync plugin's. <paramref name="configRoot"/> is the pluginConfigs folder.</summary>
     public static string[] Candidates(string ownPath, string configRoot) =>
     [
