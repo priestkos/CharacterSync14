@@ -1,13 +1,18 @@
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
+using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin.Services;
 using CharacterSync14.Config;
+using KosLib;
 
 namespace CharacterSync14.Interface;
 
-/// <summary>Character Sync's settings window. Every change is saved the frame it happens.</summary>
-internal sealed class ConfigWindow : Window
+/// <summary>Character Sync's settings window. Every change is saved the frame it happens. The family look: KosLib's
+/// KosMos material window theme (pushed in PreDraw, popped in PostDraw, as the window background only applies when
+/// pushed before Begin), its Material buttons and switches.</summary>
+internal sealed class ConfigWindow : Window, IDisposable
 {
     private static readonly string[] Introduction =
     [
@@ -19,6 +24,7 @@ internal sealed class ConfigWindow : Window
     ];
 
     private readonly CharacterSyncPlugin app;
+    private KosTheme.Scope? windowTheme;
 
     public ConfigWindow(CharacterSyncPlugin app)
         : base("Character Sync###" + CharacterSyncPlugin.Name)
@@ -26,8 +32,25 @@ internal sealed class ConfigWindow : Window
         this.app = app;
     }
 
+    public void Dispose() => this.windowTheme?.Dispose();
+
+    public override void PreDraw()
+    {
+        this.windowTheme?.Dispose();
+        var frosted = Service.Settings.FrostedWindow;
+        this.AllowBackgroundBlur = !frosted; // the frosted look draws its own blur
+        this.windowTheme = KosTheme.PushWindow(KosAccent.KosMos, material: true, frosted: frosted);
+    }
+
+    public override void PostDraw()
+    {
+        this.windowTheme?.Dispose();
+        this.windowTheme = null;
+    }
+
     public override void Draw()
     {
+        KosTheme.Frost();
         this.DrawHeader();
 
         var player = Service.Player;
@@ -38,7 +61,7 @@ internal sealed class ConfigWindow : Window
         }
 
         var settings = Service.Settings;
-        var dirty = ImGui.Checkbox("Enable syncing", ref settings.IsEnabled);
+        var dirty = MaterialKos.Switch("Enable syncing", ref settings.IsEnabled);
         dirty |= DrawMainCharacter(settings, player);
 
         ImGui.Dummy(new Vector2(5, 5));
@@ -47,9 +70,19 @@ internal sealed class ConfigWindow : Window
 
         dirty |= DrawBackups(settings);
 
-        // Non-short-circuit "|=": every checkbox is drawn every frame.
+        // Non-short-circuit "|=": every switch is drawn every frame.
         foreach (var (file, _, label) in SyncRules.Files)
-            dirty |= ImGui.Checkbox(label, ref settings.Switch(file));
+            dirty |= MaterialKos.Switch(label, ref settings.Switch(file));
+
+        ImGui.Spacing();
+        var frostedWindow = settings.FrostedWindow;
+        if (MaterialKos.Switch("Frosted window", ref frostedWindow))
+        {
+            settings.FrostedWindow = frostedWindow;
+            dirty = true;
+        }
+
+        Kos.HelpMarker("The game shows through the window, blurred.");
 
         if (dirty)
         {
@@ -58,7 +91,7 @@ internal sealed class ConfigWindow : Window
         }
 
         ImGui.Separator();
-        if (ImGui.Button("Close"))
+        if (MaterialKos.Button("Close", MaterialButton.Text, FontAwesomeIcon.Times))
             this.IsOpen = false;
     }
 
@@ -67,7 +100,7 @@ internal sealed class ConfigWindow : Window
     private static bool DrawMainCharacter(CharacterSyncConfig settings, IPlayerState player)
     {
         var dirty = false;
-        if (ImGui.Button("Set save data to current character"))
+        if (MaterialKos.Button("Set save data to current character", MaterialButton.Filled, FontAwesomeIcon.UserCheck))
         {
             settings.Cid = player.ContentId;
             settings.SetName = Describe(player);
@@ -81,8 +114,8 @@ internal sealed class ConfigWindow : Window
             return dirty;
         }
 
-        ImGui.SameLine();
-        if (ImGui.Button("Clear main character"))
+        SameLineIfFits(ButtonWidth("Clear main character", FontAwesomeIcon.UserTimes));
+        if (MaterialKos.Button("Clear main character", MaterialButton.Text, FontAwesomeIcon.UserTimes))
         {
             settings.Cid = 0;
             settings.SetName = string.Empty;
@@ -106,19 +139,44 @@ internal sealed class ConfigWindow : Window
             dirty = true;
         }
 
-        if (ImGui.Button("Open Backups Folder"))
+        if (MaterialKos.Button("Open Backups Folder", MaterialButton.Tonal, FontAwesomeIcon.FolderOpen))
             ShowFolder(CharacterSyncPlugin.BackupsFolder);
 
         foreach (var (label, folder) in CharacterSyncPlugin.OlderBackupsFolders)
         {
             if (!Directory.Exists(folder))
                 continue;
-            ImGui.SameLine();
-            if (ImGui.Button(label))
+            SameLineIfFits(ButtonWidth(label, FontAwesomeIcon.FolderOpen));
+            if (MaterialKos.Button(label, MaterialButton.Tonal, FontAwesomeIcon.FolderOpen))
                 ShowFolder(folder);
         }
 
         return dirty;
+    }
+
+    /// <summary>The width MaterialKos.Button draws <paramref name="label"/> at (its own formula: 0.6 x frame height
+    /// padding each side, the icon and a 0.25 x frame height gap before the label).</summary>
+    private static float ButtonWidth(string label, FontAwesomeIcon icon)
+    {
+        var h = ImGui.GetFrameHeight();
+        var iconWidth = 0f;
+        if (icon != FontAwesomeIcon.None)
+        {
+            using (ImRaii.PushFont(UiBuilder.IconFont))
+                iconWidth = ImGui.CalcTextSize(icon.ToIconString()).X + MathF.Round(h * 0.25f);
+        }
+
+        return iconWidth + ImGui.CalcTextSize(label.Split("##")[0]).X + 2 * MathF.Round(h * 0.6f);
+    }
+
+    /// <summary>Puts the next item on the previous item's line when <paramref name="width"/> still fits there, else
+    /// leaves it on the next line, so a wider Material button wraps instead of being clipped.</summary>
+    private static void SameLineIfFits(float width)
+    {
+        var right = ImGui.GetItemRectMax().X + ImGui.GetStyle().ItemSpacing.X + width;
+        var limit = ImGui.GetWindowPos().X + ImGui.GetWindowContentRegionMax().X;
+        if (right <= limit)
+            ImGui.SameLine();
     }
 
     /// <summary>Opens a folder in Explorer, creating it first when missing (a no-op for one that exists). Never throws.</summary>

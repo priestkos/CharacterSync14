@@ -138,6 +138,7 @@ public sealed class CharacterSyncPlugin : IDalamudPlugin
         Service.PluginInterface.UiBuilder.OpenMainUi -= this.ToggleMain;
         Service.PluginInterface.UiBuilder.Draw -= this.windowSystem.Draw;
         this.windowSystem.RemoveAllWindows();
+        this.window.Dispose();
     }
 
     /// <summary>/csync can still belong to KosHome's Character Sync app (an older KosHome does not stop it for this

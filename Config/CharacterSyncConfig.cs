@@ -34,6 +34,9 @@ public class CharacterSyncConfig : IPluginConfiguration
     /// <summary>How many finished backups to keep.</summary>
     public int BackupCount = 7;
 
+    /// <summary>The family look's frosted window: the game shows through, blurred. Off by default.</summary>
+    public bool FrostedWindow { get; set; }
+
     /// <summary>The switch field for one save file, by reference, for reading and for the window's checkboxes.</summary>
     internal ref bool Switch(SyncedFile file)
     {
