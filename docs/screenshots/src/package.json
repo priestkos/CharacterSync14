@@ -1,8 +1,0 @@
-{
-  "name": "charactersync14-mockup-screenshots",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "render": "node render-screenshots.mjs"
-  }
-}
